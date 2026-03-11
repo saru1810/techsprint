@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Satellite Vegetation View - {{ location }}</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    <style>
+        body { font-family: Arial; text-align: center; background: #f4f7f6; }
+        .container { width: 90%; margin: auto; padding: 20px; background: white; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1);}
+        #map { height: 500px; width: 100%; margin-bottom: 20px; border-radius: 10px; }
+        a { text-decoration: none; color: #2196f3; margin-top: 10px; display: inline-block; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>🛰 Satellite Vegetation - {{ location }}</h2>
+    <div id="map"></div>
+
+    <!-- Back with all data preserved -->
+    <form action="/predict" method="POST">
+        <input type="hidden" name="lat" value="{{ lat }}">
+        <input type="hidden" name="lon" value="{{ lon }}">
+        <input type="hidden" name="soil" value="{{ soil }}">
+        <input type="hidden" name="season" value="{{ season }}">
+        <button type="submit">⬅ Back to Crop Prediction</button>
+    </form>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+    var lat = parseFloat("{{ lat|default(0) }}");
+    var lon = parseFloat("{{ lon|default(0) }}");
+    var topScore = parseFloat("{{ sorted_crops[0][1] if sorted_crops else 50 }}");
+    var rainfall = parseFloat("{{ rainfall|default(0) }}");
+    var temp = parseFloat("{{ temp|default(25) }}");
+
+    if(lat === 0 && lon === 0){
+        document.getElementById('map').innerHTML = "<p style='color:red;'>Error: Invalid location coordinates.</p>";
+    } else {
+        var map = L.map('map').setView([lat, lon], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+        L.marker([lat, lon]).addTo(map).bindPopup("Selected Location").openPopup();
+
+        function addVegetationOverlay(lat, lon, score, rain, temp) {
+            var vegLayer = L.layerGroup();
+            for(var i=-0.05; i<=0.05; i+=0.01){
+                for(var j=-0.05; j<=0.05; j+=0.01){
+                    var cellLat = lat + i;
+                    var cellLon = lon + j;
+                    var vegScore = score + Math.min(rain*2,20);
+                    if(temp >=25 && temp <=32) vegScore += 10;
+                    else if(temp < 20 || temp >35) vegScore -= 10;
+                    vegScore = Math.min(Math.max(vegScore,0),100);
+
+                    var color = vegScore>75?"#28a745":vegScore>50?"#ffc107":"#8b4513";
+
+                    L.circle([cellLat,cellLon],{
+                        radius:200,
+                        color:color,
+                        fillColor:color,
+                        fillOpacity:0.5,
+                        weight:0
+                    }).addTo(vegLayer);
+                }
+            }
+            vegLayer.addTo(map);
+
+            // Legend
+            var legend = L.control({position:'bottomright'});
+            legend.onAdd = function(){
+                var div = L.DomUtil.create('div','info legend');
+                div.style.background='white';
+                div.style.padding='10px';
+                div.style.borderRadius='5px';
+                div.innerHTML="<b>Vegetation Score</b><br>"+
+                              '<i style="background:#28a745;width:20px;height:10px;display:inline-block;"></i> Healthy (>75)<br>'+
+                              '<i style="background:#ffc107;width:20px;height:10px;display:inline-block;"></i> Moderate (51-75)<br>'+
+                              '<i style="background:#8b4513;width:20px;height:10px;display:inline-block;"></i> Poor (≤50)';
+                return div;
+            };
+            legend.addTo(map);
+        }
+
+        addVegetationOverlay(lat, lon, topScore, rainfall, temp);
+    }
+</script>
+</body>
+</html>

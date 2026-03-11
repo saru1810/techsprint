@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Climate Risk Based Crop Planner</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #eef2f7;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+        h2 {
+            color: #2c3e50;
+            margin: 30px 0;
+        }
+        #map {
+            height: 400px;
+            width: 90%;
+            margin: 20px auto;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        form {
+            background: white;
+            padding: 20px;
+            margin: 20px auto;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        label {
+            font-weight: bold;
+            color: #34495e;
+        }
+        select {
+            padding: 8px 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            width: 80%;
+            max-width: 300px;
+        }
+        button {
+            padding: 12px 25px;
+            margin: 15px 0;
+            border: none;
+            border-radius: 10px;
+            background: #2980b9;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover {
+            background: #1c5980;
+        }
+        hr {
+            margin: 30px 0;
+            border: none;
+            border-top: 1px solid #bdc3c7;
+        }
+    </style>
+</head>
+<body>
+
+<h2>🌾 Climate Risk Based Crop Planner</h2>
+
+<div id="map"></div>
+
+<!-- Crop Prediction Form -->
+<form action="/predict" method="POST">
+    <input type="hidden" name="lat" id="lat">
+    <input type="hidden" name="lon" id="lon">
+
+    <label>Soil Type</label>
+    <br>
+    <select name="soil">
+        <option value="Red">Red</option>
+        <option value="Black">Black</option>
+        <option value="Alluvial">Alluvial</option>
+    </select>
+    <br><br>
+
+    <label>Season</label>
+    <br>
+    <select name="season">
+        <option>Kharif</option>
+        <option>Rabi</option>
+        <option>Summer</option>
+    </select>
+    <br><br>
+
+    <button type="submit">Predict Crops 🌱</button>
+</form>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+    var map = L.map('map').setView([20.5937,78.9629],5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+
+    var marker;
+    map.on('click', function(e){
+        var lat = e.latlng.lat;
+        var lon = e.latlng.lng;
+        document.getElementById("lat").value = lat;
+        document.getElementById("lon").value = lon;
+        if(marker){map.removeLayer(marker);}
+        marker = L.marker([lat,lon]).addTo(map);
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Climate Risk Forecast</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #eef2f7;
+            margin: 0; padding: 0; text-align: center;
+        }
+        .container {
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        h2 { color: #2c3e50; margin-bottom: 25px; }
+        p {
+            background: #f7f9fc;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            font-weight: 500;
+            color: #34495e;
+        }
+        button {
+            padding: 12px 25px;
+            margin: 10px;
+            border: none;
+            border-radius: 8px;
+            background: #2980b9;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover { background: #1c5980; }
+        a { text-decoration: none; color: #2980b9; font-weight: bold; }
+        a:hover { color: #1c5980; }
+        hr { margin: 30px 0; border: none; border-top: 1px solid #bdc3c7; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+<h2>🌦 5-Day Climate Risk Prediction</h2>
+
+{% for risk in risks %}
+<p>{{ risk }}</p>
+{% endfor %}
+
+<hr>
+
+<!-- Pest Risk Button preserving all data -->
+<form action="/pest" method="POST">
+    <input type="hidden" name="temp" value="{{temp}}">
+    <input type="hidden" name="humidity" value="{{humidity}}">
+    <input type="hidden" name="rainfall" value="{{rainfall}}">
+    <input type="hidden" name="crop" value="Rice">
+    <button type="submit">🦠 Check Pest / Disease Risk</button>
+</form>
+
+<br>
+
+<!-- Back to Crop Prediction with data preserved -->
+<form action="/predict" method="POST" style="display:inline-block;">
+    <input type="hidden" name="lat" value="{{ lat }}">
+    <input type="hidden" name="lon" value="{{ lon }}">
+    <input type="hidden" name="soil" value="{{ soil }}">
+    <input type="hidden" name="season" value="{{ season }}">
+    <button type="submit">⬅ Back to Crop Prediction</button>
+</form>
+
+<a href="/">Back to Home</a>
+
+</div>
+</body>
+</html>

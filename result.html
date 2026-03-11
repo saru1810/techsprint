@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Crop Analysis Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #eef2f7;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        h2, h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: #f7f9fc;
+            padding: 15px 20px;
+            border-radius: 10px;
+            min-width: 140px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        .stat-card b {
+            display: block;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+            color: #34495e;
+        }
+        .crop-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #fff;
+            padding: 15px 20px;
+            margin: 10px 0;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        .crop-name {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #34495e;
+        }
+        .bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            width: 60%;
+            height: 18px;
+            margin-left: 20px;
+            overflow: hidden;
+        }
+        .fill {
+            background: #27ae60;
+            height: 100%;
+            border-radius: 10px;
+        }
+        button {
+            padding: 12px 25px;
+            margin: 10px;
+            border: none;
+            border-radius: 8px;
+            background: #2980b9;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover {
+            background: #1c5980;
+        }
+        select {
+            padding: 7px 12px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            margin: 10px;
+        }
+        #voiceOutput {
+            margin-top: 10px;
+            font-style: italic;
+            color: #2c3e50;
+        }
+        a {
+            text-decoration: none;
+            color: #2980b9;
+            font-weight: bold;
+        }
+        a:hover {
+            color: #1c5980;
+        }
+        hr {
+            margin: 30px 0;
+            border: none;
+            border-top: 1px solid #bdc3c7;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+<h2>🌾 Climate Crop Recommendation</h2>
+
+<div class="stats">
+    <div class="stat-card">
+        <b>Location</b>
+        {{ location }}
+    </div>
+    <div class="stat-card">
+        <b>Temperature</b>
+        {{ temp }} °C
+    </div>
+    <div class="stat-card">
+        <b>Humidity</b>
+        {{ humidity }} %
+    </div>
+    <div class="stat-card">
+        <b>Rainfall</b>
+        {{ rainfall }} mm
+    </div>
+    <div class="stat-card">
+        <b>Risk Level</b>
+        {{ risk }}
+    </div>
+</div>
+
+<hr>
+
+<h3>🌱 Crop Suitability Analysis</h3>
+
+{% for crop, score in crops %}
+<div class="crop-card">
+    <div class="crop-name">{{ crop }}</div>
+    <div class="bar">
+        <div class="fill" style="width: {{ score }}%;"></div>
+    </div>
+    <div><b>{{ score }}%</b></div>
+</div>
+{% endfor %}
+
+<hr>
+
+<div style="text-align:center;">
+    <!-- Forecast Form -->
+    <form action="/forecast" method="POST" style="display:inline-block;">
+        <input type="hidden" name="lat" value="{{ lat }}">
+        <input type="hidden" name="lon" value="{{ lon }}">
+        <input type="hidden" name="temp" value="{{ temp }}">
+        <input type="hidden" name="humidity" value="{{ humidity }}">
+        <input type="hidden" name="rainfall" value="{{ rainfall }}">
+        <button type="submit">🌦 View 5-Day Climate Risk Prediction</button>
+    </form>
+
+    <!-- Water Requirement Form -->
+    <form action="/water-requirement" method="POST" style="display:inline-block;">
+        <input type="hidden" name="lat" value="{{ lat }}">
+        <input type="hidden" name="lon" value="{{ lon }}">
+        <input type="hidden" name="temp" value="{{ temp }}">
+        <input type="hidden" name="rainfall" value="{{ rainfall }}">
+        {% for crop, score in crops %}
+            <input type="hidden" name="crops" value="{{ crop }}">
+        {% endfor %}
+        <button type="submit">💧 View Crop Water Requirement</button>
+    </form>
+
+    <!-- Pest Risk Form -->
+    <form action="/pest" method="POST" style="display:inline-block;">
+        <input type="hidden" name="lat" value="{{ lat }}">
+        <input type="hidden" name="lon" value="{{ lon }}">
+        <input type="hidden" name="temp" value="{{ temp }}">
+        <input type="hidden" name="humidity" value="{{ humidity }}">
+        <input type="hidden" name="rainfall" value="{{ rainfall }}">
+        <select name="crop">
+            {% for crop, score in crops %}
+            <option value="{{ crop }}">{{ crop }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">🐛 Check Pest Risk</button>
+    </form>
+</div>
+
+<!-- Satellite View Form -->
+<form action="/satellite" method="GET">
+    <input type="hidden" name="lat" value="{{ lat }}">
+    <input type="hidden" name="lon" value="{{ lon }}">
+    <input type="hidden" name="location" value="{{ location }}">
+    <input type="hidden" name="soil" value="{{ soil }}">
+    <input type="hidden" name="season" value="{{ season }}">
+    <button type="submit">🛰 View Satellite Health</button>
+</form>
+
+<hr>
+
+<h3>🎙 Ask AI about Crop Recommendation</h3>
+
+<label for="langSelect">Choose Language / மொழி / భాష:</label>
+<select id="langSelect">
+    <option value="en-IN">English</option>
+    <option value="ta-IN">Tamil / தமிழ்</option>
+    <option value="te-IN">Telugu / తెలుగు</option>
+    <option value="hi-IN">Hindi / हिन्दी</option>
+</select>
+
+<input type="hidden" id="latInput" value="{{ lat }}">
+<input type="hidden" id="lonInput" value="{{ lon }}">
+<input type="hidden" id="soilInput" value="{{ soil }}">
+<input type="hidden" id="seasonInput" value="{{ season }}">
+
+<button id="voiceBtn">🎤 Click to Speak</button>
+<p id="voiceOutput"></p>
+
+<br><br>
+<a href="/" onclick="window.history.back(); return false;">⬅ Back to Home</a>
+
+</div>
+
+<!-- Voice Assistant Script -->
+<script>
+const voiceBtn = document.getElementById("voiceBtn");
+const voiceOutput = document.getElementById("voiceOutput");
+const langSelect = document.getElementById("langSelect");
+
+voiceBtn.addEventListener("click", () => {
+    if (!("webkitSpeechRecognition" in window)) {
+        alert("Your browser does not support voice recognition. Try Chrome.");
+        return;
+    }
+
+    const recognition = new webkitSpeechRecognition();
+    recognition.lang = langSelect.value;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.start();
+
+    recognition.onresult = function(event) {
+        const speech = event.results[0][0].transcript;
+        voiceOutput.innerHTML = `You asked: "${speech}"`;
+
+        const lat = document.getElementById("latInput")?.value || 0;
+        const lon = document.getElementById("lonInput")?.value || 0;
+        const soil = document.getElementById("soilInput")?.value || "Loamy";
+        const season = document.getElementById("seasonInput")?.value || "Kharif";
+        const lang = langSelect.value;
+
+        fetch("/voice-query", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({query: speech, lat, lon, soil, season, lang})
+        })
+        .then(res => res.json())
+        .then(data => {
+            voiceOutput.innerHTML += `<br>AI Suggestion: ${data.answer}`;
+            const utter = new SpeechSynthesisUtterance(data.answer);
+            utter.lang = lang;
+            window.speechSynthesis.speak(utter);
+        })
+        .catch(err => {
+            console.error(err);
+            voiceOutput.innerHTML += "<br>Error processing your query.";
+        });
+    };
+
+    recognition.onerror = function(event) {
+        console.error(event.error);
+        voiceOutput.innerHTML = "Voice recognition error: " + event.error;
+    };
+});
+</script>
+
+</body>
+</html>

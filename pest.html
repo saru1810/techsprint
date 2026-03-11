@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Crop Disease Risk</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #eef2f7;
+            text-align: center;
+            margin: 0; padding: 0;
+        }
+        .container {
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        h2, h3 { color: #2c3e50; margin-bottom: 20px; }
+        .bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            width: 80%;
+            height: 20px;
+            margin: 10px auto;
+            overflow: hidden;
+        }
+        .fill {
+            background: #c0392b;
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease-in-out;
+        }
+        p { font-weight: 500; color: #34495e; }
+        button {
+            padding: 12px 25px;
+            margin: 15px;
+            border: none;
+            border-radius: 8px;
+            background: #2980b9;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover { background: #1c5980; }
+        a { text-decoration: none; color: #2980b9; font-weight: bold; }
+        a:hover { color: #1c5980; }
+        hr { margin: 25px 0; border: none; border-top: 1px solid #bdc3c7; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+<h2>🦠 Crop Disease Risk Analysis</h2>
+<p><b>Crop:</b> {{crop}}</p>
+
+<hr>
+
+<h3>Fungal Disease Risk</h3>
+<div class="bar">
+    <div class="fill" style="width: {{fungal}}%"></div>
+</div>
+<p>{{fungal}}% probability</p>
+
+<h3>Insect Pest Risk</h3>
+<div class="bar">
+    <div class="fill" style="width: {{insect}}%"></div>
+</div>
+<p>{{insect}}% probability</p>
+
+<hr>
+
+<h3>🌱 Smart Farming Recommendation</h3>
+{% if fungal > 60 %}
+<p>⚠ High fungal risk detected. Use preventive fungicide spray and avoid excessive irrigation.</p>
+{% elif insect > 60 %}
+<p>⚠ High insect pest risk detected. Monitor crops regularly and consider biological pest control.</p>
+{% else %}
+<p>✅ No major pest or disease outbreak expected. Continue regular crop monitoring.</p>
+{% endif %}
+
+<br>
+<!-- Back button preserving all inputs -->
+<form action="/forecast" method="POST" style="display:inline-block;">
+    <input type="hidden" name="temp" value="{{temp}}">
+    <input type="hidden" name="humidity" value="{{humidity}}">
+    <input type="hidden" name="rainfall" value="{{rainfall}}">
+    <button type="submit">⬅ Back to Forecast</button>
+</form>
+
+<a href="/">Back to Home</a>
+
+</div>
+</body>
+</html>

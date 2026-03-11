@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Crop Water Requirement</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #eef2f7;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        h2, h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        p {
+            font-weight: 500;
+            color: #34495e;
+            margin: 10px 0;
+        }
+        hr {
+            margin: 25px 0;
+            border: none;
+            border-top: 1px solid #bdc3c7;
+        }
+        a {
+            text-decoration: none;
+            color: #2980b9;
+            font-weight: bold;
+            margin: 0 10px;
+        }
+        a:hover {
+            color: #1c5980;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <h2>💧 Crop Water Requirement Calculator</h2>
+
+    <p><b>Temperature:</b> {{ temp }} °C</p>
+    <p><b>Rainfall:</b> {{ rainfall }} mm</p>
+
+    <hr>
+
+    <h3>Water Requirement This Week</h3>
+    {% for crop, water in water_requirements.items() %}
+        <p><b>{{ crop }}</b>: {{ water }} mm/week</p>
+    {% endfor %}
+
+    <br>
+    <a href="/">⬅ Back to Home</a>
+    <a href="/predict">⬅ Back to Crop Prediction</a>
+
+</div>
+</body>
+</html>
